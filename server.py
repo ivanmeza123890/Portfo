@@ -16,14 +16,6 @@ if not db_file.exists() or db_file.stat().st_size == 0:
 def hello_world():
     return render_template("index.html", success=False)
 
-@app.route("/ivan/achilles")
-def achilles():
-    return "Achilles will live a long and happy life in the name of jesus!"
-
-@app.route("/thankyou")
-def thankyou():
-	return render_template("thankyou.html")
-
 @app.route("/submit_form", methods=["POST", "GET"])
 def submit_form():
 	if request.method == "POST":
