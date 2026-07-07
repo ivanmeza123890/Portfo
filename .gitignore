@@ -1,0 +1,5 @@
+'''text
+.env
+database.json
+__pycache__/
+instance/
