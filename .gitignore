@@ -3,3 +3,9 @@
 database.json
 __pycache__/
 instance/
+bin/
+lib/
+lib64/
+include/
+pyvenv.cfg
+share/
