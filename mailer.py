@@ -23,8 +23,13 @@ def send_notification(user_email, user_subject, user_message):
 		body = f'{user_message}'
 		msg.attach(MIMEText(body, "plain"))
 
-		server = smtplib.SMTP("smtp.gmail.com", 465)
-		server.starttls()
+		import socks
+		import smtplib
+
+		socks.set_default_proxy(socks.PROXY_TYPE_HTTP, "proxy.server", 3128)
+		socks.wrapmodule(smtplib)
+
+		server = smtplib.SMTP_SSL("smtp.gmail.com", 465)
 		server.login(SENDER_EMAIL, SENDER_PASSWORD)
 		server.send_message(msg)
 		server.quit()
