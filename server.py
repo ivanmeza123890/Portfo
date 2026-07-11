@@ -1,16 +1,29 @@
 from flask import Flask, render_template, url_for, request, redirect
-from pathlib import Path
-import json
+import sqlite3
+import os
 from email_validator import EmailNotValidError, validate_email
 from mailer import send_notification
 
 app = Flask(__name__)
 
-db_file = Path("database.json")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_FILE = os.path.join(BASE_DIR, "database.db")
 
-if not db_file.exists() or db_file.stat().st_size == 0:
-    with open(db_file, "w", encoding="utf-8") as file:
-        json.dump([], file)
+def init_db():
+    conn = sqlite3.connect(DB_FILE)
+    cursor = conn.cursor()
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS messages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            email TEXT NOT NULL,
+            subject TEXT NOT NULL,
+            message TEXT NOT NULL
+        )
+    ''')
+    conn.commit()
+    conn.close()
+
+init_db()
 
 @app.route("/")
 def hello_world():
@@ -33,18 +46,14 @@ def submit_form():
 			except EmailNotValidError as e:
 				return f"Invalid email address: {str(e)}", 400
 
-			data = {
-				"email": email,
-				"subject": subject,
-				"message": message
-			}
-
-			with open(db_file, "r+", encoding="utf-8") as file:
-				file_data = json.load(file)
-				file_data.append(data)
-				file.seek(0)
-				json.dump(file_data, file, indent=4)
-				file.truncate()
+			conn = sqlite3.connect(DB_FILE)
+			cursor = conn.cursor()
+			cursor.execute(
+			    "INSERT INTO messages (email, subject, message) VALUES (?, ?, ?)",
+			    (email, subject, message)
+			)
+			conn.commit()
+			conn.close()
 
 			send_notification(email, subject, message)
 

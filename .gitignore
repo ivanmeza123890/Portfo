@@ -1,5 +1,5 @@
-'''text
 .env
+*.db
 database.json
 __pycache__/
 instance/
