@@ -6,6 +6,10 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+dotenv_path = os.path.join(BASE_DIR, ".env")
+load_dotenv(dotenv_path)
+
 SENDER_EMAIL = os.environ.get("SENDER_EMAIL")
 SENDER_PASSWORD = os.environ.get("SENDER_PASSWORD")
 RECEIVER_EMAIL = os.environ.get("RECEIVER_EMAIL")
@@ -19,7 +23,7 @@ def send_notification(user_email, user_subject, user_message):
 		body = f'{user_message}'
 		msg.attach(MIMEText(body, "plain"))
 
-		server = smtplib.SMTP("smtp.gmail.com", 587)
+		server = smtplib.SMTP("smtp.gmail.com", 465)
 		server.starttls()
 		server.login(SENDER_EMAIL, SENDER_PASSWORD)
 		server.send_message(msg)
@@ -27,6 +31,7 @@ def send_notification(user_email, user_subject, user_message):
 
 		print("--> Email alert sent successfully!")
 		return True
+
 	except Exception as e:
 		print(f"--> Failed to send email alert: {e}")
 		return False
